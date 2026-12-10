@@ -1,0 +1,33 @@
+name: Socius kamer-monitor
+ 
+# Deze workflow blijft zelf doorlopen: hij controleert Socius elke 5 minuten
+# en start zichzelf na ca. 5 uur en 40 minuten opnieuw. Zo zijn we niet afhankelijk van
+# de (onbetrouwbare) planning van GitHub. De cron hieronder is alleen een
+# reserve om de lus weer op gang te brengen als hij ooit stopt.
+ 
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      test_notify:
+        description: "Alleen een testmelding sturen"
+        type: boolean
+        default: false
+ 
+permissions:
+  contents: write
+  actions: write
+ 
+concurrency:
+  group: socius-monitor
+  cancel-in-progress: false
+ 
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+ 
+      - uses: actions/setup-python@v5
